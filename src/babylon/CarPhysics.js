@@ -156,7 +156,11 @@ export default class CarPhysics {
 
     if (input.brake > 0) {
       if (this.speed > 0.15) {
-        this.speed = moveToward(this.speed, 0, cfg.brakeDeceleration * dt);
+        this.speed = moveToward(
+          this.speed,
+          0,
+          cfg.brakeDeceleration * input.brake * dt,
+        );
         if (this.speed === 0) {
           this._brakedToStop = true;
           this._reverseDelayTimer = cfg.reverseEngageDelay;

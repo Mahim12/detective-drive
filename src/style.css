@@ -15,6 +15,10 @@ body {
   inset: 0;
   background: #263238;
   overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #app {
@@ -27,16 +31,155 @@ body {
   padding: 0;
   overflow: hidden;
   background: #263238;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #app canvas {
   display: block;
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100% !important;
   height: 100% !important;
   margin: 0 !important;
   padding: 0;
   border: 0;
   touch-action: none;
+}
+
+.dd-touch-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dd-touch-controls.is-visible {
+  display: block;
+}
+
+.dd-joystick {
+  position: fixed;
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
+  width: clamp(112px, min(19vw, 34vh), 152px);
+  height: clamp(112px, min(19vw, 34vh), 152px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(28, 38, 52, 0.42),
+    rgba(11, 17, 26, 0.62)
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: auto;
+  touch-action: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dd-joystick--horizontal {
+  left: max(20px, calc(env(safe-area-inset-left) + 8px));
+}
+
+.dd-joystick--vertical {
+  right: max(20px, calc(env(safe-area-inset-right) + 8px));
+}
+
+.dd-joystick.is-active {
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.dd-joystick-guide {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.dd-joystick-guide--horizontal {
+  left: 18%;
+  top: calc(50% - 1px);
+  width: 64%;
+  height: 2px;
+}
+
+.dd-joystick-guide--vertical {
+  top: 18%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 64%;
+}
+
+.dd-joystick-indicator {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: rgba(255, 255, 255, 0.46);
+  pointer-events: none;
+}
+
+.dd-joystick-indicator--left {
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dd-joystick-indicator--right {
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dd-joystick-indicator--up {
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dd-joystick-indicator--down {
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dd-joystick-thumb {
+  position: absolute;
+  left: 28%;
+  top: 28%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.92),
+    rgba(203, 213, 225, 0.72)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 130ms ease-out;
+}
+
+.dd-joystick.is-active .dd-joystick-thumb {
+  transition: none;
 }
