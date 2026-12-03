@@ -20,6 +20,7 @@ import Car from "./Car.js";
 import CarController from "./CarController.js";
 import CarPhysics from "./CarPhysics.js";
 import KeyboardInput from "./KeyboardInput.js";
+import TouchInput from "./TouchInput.js";
 
 const GROUND_SIZE = 320;
 const TRACK_RADIUS = 32.5;
@@ -358,10 +359,11 @@ function createHud(container) {
   container.appendChild(hud);
 
   return {
-    update(speedKmh, speedSigned) {
+    update(speedKmh, speedSigned, isTouchActive = false) {
       const rounded = Math.round(speedKmh);
       const gear = rounded === 0 ? "N" : speedSigned < -0.05 ? "R" : "D";
       speedRow.textContent = `${rounded} km/h  [${gear}]`;
+      controlsRow.style.display = isTouchActive ? "none" : "block";
     },
     dispose() {
       hud.remove();
@@ -419,12 +421,18 @@ export async function createScene(engine, container) {
   await car.load("./models/detective_sedan.glb", shadowGenerator);
 
   const physics = new CarPhysics();
-  const input = new KeyboardInput(window);
-  const controller = new CarController(car, physics, input, {
-    x: 0,
-    z: 0,
-    heading: 0,
-  });
+  const keyboardInput = new KeyboardInput(window);
+  const touchInput = new TouchInput(container);
+  const controller = new CarController(
+    car,
+    physics,
+    [keyboardInput, touchInput],
+    {
+      x: 0,
+      z: 0,
+      heading: 0,
+    },
+  );
 
   // Third-person follow camera
   const camera = new FreeCamera(
@@ -484,11 +492,12 @@ export async function createScene(engine, container) {
 
     sunLight.position.set(state.x + 18, 36, state.z - 14);
     updateFollowCamera(dt, controller.lastResetTriggered);
-    hud.update(controller.speedKmh, state.speed);
+    hud.update(controller.speedKmh, state.speed, touchInput.visible);
   });
 
   scene.onDisposeObservable.add(() => {
-    input.dispose();
+    keyboardInput.dispose();
+    touchInput.dispose();
     hud.dispose();
   });
 
@@ -500,6 +509,8 @@ export async function createScene(engine, container) {
       physics,
       controller,
       camera,
+      keyboardInput,
+      touchInput,
     };
   }
 

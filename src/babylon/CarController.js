@@ -1,11 +1,17 @@
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
 /**
- * Coordinates keyboard input, vehicle physics simulation, and 3D model animation.
+ * Coordinates normalized input sources, vehicle physics simulation, and 3D model animation.
  */
 export default class CarController {
-  constructor(car, physics, input, spawn = { x: 0, z: 0, heading: 0 }) {
+  constructor(car, physics, inputOrInputs, spawn = { x: 0, z: 0, heading: 0 }) {
     this.car = car;
     this.physics = physics;
-    this.input = input;
+    this.inputs = Array.isArray(inputOrInputs)
+      ? inputOrInputs
+      : [inputOrInputs];
     this.spawn = { ...spawn };
     this.lastResetTriggered = false;
 
@@ -17,8 +23,36 @@ export default class CarController {
     this.car.applyPhysicsState(this.physics.getState());
   }
 
+  _readCombinedInput() {
+    let accelerate = 0;
+    let brake = 0;
+    let steering = 0;
+    let handbrake = false;
+    let reset = false;
+
+    for (const source of this.inputs) {
+      if (!source) {
+        continue;
+      }
+      const sample = source.getInput();
+      accelerate += sample.accelerate ?? 0;
+      brake += sample.brake ?? 0;
+      steering += sample.steering ?? 0;
+      handbrake = handbrake || Boolean(sample.handbrake);
+      reset = reset || Boolean(sample.reset);
+    }
+
+    return {
+      accelerate: clamp(accelerate, 0, 1),
+      brake: clamp(brake, 0, 1),
+      steering: clamp(steering, -1, 1),
+      handbrake,
+      reset,
+    };
+  }
+
   update(dt) {
-    const controls = this.input.getInput();
+    const controls = this._readCombinedInput();
     this.lastResetTriggered = controls.reset;
 
     if (controls.reset) {
